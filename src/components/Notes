@@ -1,0 +1,53 @@
+import React, { useState, useEffect } from 'react';
+import { noteService } from '../../services/noteService';
+
+const Notes = ({ bookId }) => {
+    const [notes, setNotes] = useState([]);
+    const [newNote, setNewNote] = useState('');
+
+    useEffect(() => {
+        const fetchNotes = async () => {
+            const fetchedNotes = await noteService.getNotes(bookId);
+            setNotes(fetchedNotes);
+        };
+
+        fetchNotes();
+    }, [bookId]);
+
+    const handleAddNote = async () => {
+        if (newNote.trim()) {
+            const savedNote = await noteService.addNote(bookId, newNote);
+            setNotes([...notes, savedNote]);
+            setNewNote('');
+        }
+    };
+
+    const handleDeleteNote = async (noteId) => {
+        await noteService.deleteNote(noteId);
+        setNotes(notes.filter(note => note.id !== noteId));
+    };
+
+    return (
+        <div className="notes-container">
+            <h2>Notes</h2>
+            <div className="notes-list">
+                {notes.map(note => (
+                    <div key={note.id} className="note-item">
+                        <p>{note.content}</p>
+                        <button onClick={() => handleDeleteNote(note.id)}>Delete</button>
+                    </div>
+                ))}
+            </div>
+            <div className="add-note">
+                <textarea
+                    value={newNote}
+                    onChange={(e) => setNewNote(e.target.value)}
+                    placeholder="Add a new note..."
+                />
+                <button onClick={handleAddNote}>Add Note</button>
+            </div>
+        </div>
+    );
+};
+
+export default Notes;

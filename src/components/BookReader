@@ -1,0 +1,59 @@
+import React, { useEffect, useState } from 'react';
+import { useParams } from 'react-router-dom';
+import { fetchBookContent, saveBookProgress } from '../../services/bookService';
+import Notes from '../Notes';
+import Highlights from '../Highlights';
+import Toolbar from '../Toolbar';
+import Bookmark from '../Bookmark';
+import { useAuth } from '../../hooks/useAuth';
+
+const BookReader = () => {
+    const { bookId } = useParams();
+    const { user } = useAuth();
+    const [bookContent, setBookContent] = useState('');
+    const [isLoading, setIsLoading] = useState(true);
+    const [error, setError] = useState(null);
+
+    useEffect(() => {
+        const loadBookContent = async () => {
+            try {
+                const content = await fetchBookContent(bookId);
+                setBookContent(content);
+            } catch (err) {
+                setError(err.message);
+            } finally {
+                setIsLoading(false);
+            }
+        };
+
+        loadBookContent();
+    }, [bookId]);
+
+    const handleSaveProgress = async () => {
+        if (user) {
+            await saveBookProgress(user.id, bookId);
+        }
+    };
+
+    if (isLoading) {
+        return <div>Loading...</div>;
+    }
+
+    if (error) {
+        return <div>Error: {error}</div>;
+    }
+
+    return (
+        <div className="book-reader">
+            <Toolbar onSave={handleSaveProgress} />
+            <div className="book-content">
+                {bookContent}
+            </div>
+            <Notes bookId={bookId} />
+            <Highlights bookId={bookId} />
+            <Bookmark bookId={bookId} />
+        </div>
+    );
+};
+
+export default BookReader;

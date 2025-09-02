@@ -1,0 +1,74 @@
+import React, { useEffect, useState } from 'react';
+import { adminService } from '../../services/adminService';
+import { User } from '../../types';
+import './Admin.css';
+
+const Admin: React.FC = () => {
+    const [users, setUsers] = useState<User[]>([]);
+    const [loading, setLoading] = useState<boolean>(true);
+    const [error, setError] = useState<string | null>(null);
+
+    useEffect(() => {
+        const fetchUsers = async () => {
+            try {
+                const fetchedUsers = await adminService.getUsers();
+                setUsers(fetchedUsers);
+            } catch (err) {
+                setError('Failed to fetch users');
+            } finally {
+                setLoading(false);
+            }
+        };
+
+        fetchUsers();
+    }, []);
+
+    const handleBlockUser = async (userId: string) => {
+        try {
+            await adminService.blockUser(userId);
+            setUsers(users.filter(user => user.id !== userId));
+        } catch (err) {
+            setError('Failed to block user');
+        }
+    };
+
+    const handleGrantAccess = async (userId: string) => {
+        try {
+            await adminService.grantAccess(userId);
+            // Update user access status in state if needed
+        } catch (err) {
+            setError('Failed to grant access');
+        }
+    };
+
+    return (
+        <div className="admin-container">
+            <h1>Admin Dashboard</h1>
+            {loading && <p>Loading users...</p>}
+            {error && <p className="error">{error}</p>}
+            <table>
+                <thead>
+                    <tr>
+                        <th>User ID</th>
+                        <th>Email</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {users.map(user => (
+                        <tr key={user.id}>
+                            <td>{user.id}</td>
+                            <td>{user.email}</td>
+                            <td>
+                                <button onClick={() => handleBlockUser(user.id)}>Block</button>
+                                <button onClick={() => handleGrantAccess(user.id)}>Grant Access</button>
+                            </td>
+                        </tr>
+                    ))}
+                </tbody>
+            </table>
+        </div>
+    );
+};
+
+export default Admin;

@@ -1,0 +1,13 @@
+import React from 'react';
+
+const Toolbar = ({ onNote, onHighlight, onBookmark }) => {
+    return (
+        <div className="toolbar">
+            <button onClick={onNote}>Add Note</button>
+            <button onClick={onHighlight}>Highlight Text</button>
+            <button onClick={onBookmark}>Bookmark Page</button>
+        </div>
+    );
+};
+
+export default Toolbar;

@@ -1,0 +1,28 @@
+import React, { useState } from 'react';
+
+const Bookmark = ({ currentPage, onBookmark }) => {
+    const [bookmarks, setBookmarks] = useState([]);
+
+    const handleBookmark = () => {
+        if (!bookmarks.includes(currentPage)) {
+            setBookmarks([...bookmarks, currentPage]);
+            onBookmark(currentPage);
+        }
+    };
+
+    return (
+        <div className="bookmark-container">
+            <button onClick={handleBookmark}>Bookmark Page</button>
+            <div className="bookmarks-list">
+                <h3>Your Bookmarks:</h3>
+                <ul>
+                    {bookmarks.map((page, index) => (
+                        <li key={index}>Page {page}</li>
+                    ))}
+                </ul>
+            </div>
+        </div>
+    );
+};
+
+export default Bookmark;

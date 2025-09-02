@@ -1,0 +1,36 @@
+import React, { useState } from 'react';
+
+const Highlights = ({ bookId }) => {
+    const [highlights, setHighlights] = useState([]);
+
+    const addHighlight = (text) => {
+        setHighlights([...highlights, text]);
+        // Save highlights to the server or local storage
+    };
+
+    const removeHighlight = (index) => {
+        const newHighlights = highlights.filter((_, i) => i !== index);
+        setHighlights(newHighlights);
+        // Update highlights on the server or local storage
+    };
+
+    return (
+        <div>
+            <h2>Highlights</h2>
+            <div>
+                {highlights.map((highlight, index) => (
+                    <div key={index}>
+                        <span>{highlight}</span>
+                        <button onClick={() => removeHighlight(index)}>Remove</button>
+                    </div>
+                ))}
+            </div>
+            <textarea
+                placeholder="Highlight text here..."
+                onBlur={(e) => addHighlight(e.target.value)}
+            />
+        </div>
+    );
+};
+
+export default Highlights;
